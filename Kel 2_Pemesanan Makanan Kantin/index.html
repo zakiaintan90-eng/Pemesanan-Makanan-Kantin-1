@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Kantin — Sistem Pemesanan & Kasir Kantin</title>
+  <style>
+    :root {
+      --navy: #1e293b;
+      --navy-dark: #0f172a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .hidden { display: none !important; }
+
+    .wf-header {
+      background: #e2e8f0;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .wf-nav {
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .wf-nav button {
+      background: transparent;
+      color: #e2e8f0;
+      border: 1px solid transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .wf-nav button.active, .wf-nav button:hover {
+      background: #334155;
+      color: #fff;
+      border-color: #64748b;
+    }
+
+    .container { max-width: 1160px; margin: 22px auto; padding: 0 16px 48px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .login-wrapper {
+      max-width: 440px;
+      margin: 42px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .login-titlebar {
+      background: #e2e8f0;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .login-body { padding: 24px; }
+    .login-heading {
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    label { display: block; font-weight: 600; font-size: 0.86rem; margin: 10px 0 5px; }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    input[readonly] { background: #f8fafc; font-weight: 700; }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-dark { background: var(--navy-dark); color: #fff; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    .pos-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .pos-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .panel-header {
+      background: #e2e8f0;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .panel-body { padding: 14px; }
+
+    .input-add-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .total-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      background: #f8fafc;
+      margin: 6px 0 12px;
+    }
+
+    .payment-methods {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pay-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .pay-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pay-info-box {
+      border: 1px solid #bfdbfe;
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .qr-code-box {
+      margin-top: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      text-align: center;
+      font-family: monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .periode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 10px;
+    }
+    .periode-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .periode-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+    @media (max-width: 860px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .summary-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .summary-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .summary-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--navy-dark);
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 780px) {
+      .filter-row { grid-template-columns: 1fr; }
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+    th { background: #e2e8f0; font-weight: 700; }
+
+    .top-bar-barang {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 680px) {
+      .top-bar-barang { grid-template-columns: 1fr; }
+    }
+
+    .form-barang-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      align-items: end;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 960px) {
+      .form-barang-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 4px;
+      text-decoration: underline;
+      font-size: 0.82rem;
+    }
+    .link-btn.danger { color: var(--danger); }
+
+    .struk-box {
+      border: 1px dashed var(--navy);
+      background: #fffbeb;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-top: 12px;
+    }
+
+    @media print {
+      .wf-header, .wf-nav, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- [WF-01] LOGIN KANTIN (/login) -->
+  <section id="view-login" class="login-wrapper">
+    <div class="login-titlebar">
+      <span>[WF-01] Login Kantin</span>
+      <span>URL: /login</span>
+    </div>
+    <div class="login-body">
+      <div class="login-heading">LOGIN KANTIN</div>
+      <form onsubmit="handleLogin(event)">
+        <label for="login-username">Username / ID Pengguna</label>
+        <input id="login-username" type="text" placeholder="masukkan username" required />
+
+        <label for="login-password">Kata Sandi (Password)</label>
+        <input id="login-password" type="password" placeholder="••••••••••••" required />
+
+        <label for="login-peran">Peran Pengguna (pengguna.peran)</label>
+        <select id="login-peran">
+          <option value="pelanggan">pelanggan (Arahkan ke Transaksi Kantin)</option>
+          <option value="admin">admin (Arahkan ke Kelola Data Barang)</option>
+        </select>
+
+        <button type="submit" class="btn btn-dark" style="width:100%;margin-top:18px;padding:11px;">
+          TOMBOL: MASUK / LOGIN
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- AREA APLIKASI SETELAH LOGIN ([WF-02], [WF-03], RIWAYAT, KATEGORI & LAPORAN) -->
+  <div id="view-app" class="hidden">
+    <header class="wf-header">
+      <span id="wf-page-label">[WF-02] Halaman Transaksi Kantin</span>
+      <span>
+        Pengguna: <strong id="petugas-nama">-</strong> (<span id="petugas-peran">-</span>) |
+        <button class="link-btn" onclick="logout()">[Logout]</button>
+      </span>
+    </header>
+
+    <nav class="wf-nav">
+      <button id="nav-kasir" class="active" onclick="showTab('kasir')">[ Transaksi Kantin ]</button>
+      <button id="nav-barang" onclick="showTab('barang')">Kelola Data Barang</button>
+      <button id="nav-riwayat" onclick="showTab('riwayat')">Riwayat Transaksi</button>
+      <button id="nav-kategori" onclick="showTab('kategori')">Kategori Barang</button>
+      <button id="nav-laporan" onclick="showTab('laporan')">Laporan Penjualan</button>
+    </nav>
+
+    <main class="container">
+      <!-- [WF-02] HALAMAN TRANSAKSI KANTIN -->
+      <section id="tab-kasir" class="pos-grid">
+        <div class="panel-box">
+          <div class="panel-header">Area Input &amp; Daftar Keranjang Belanja</div>
+          <div class="panel-body">
+            <label for="cari-barang-kasir" style="margin-top:0;">Cari Kode Barcode / Nama Barang:</label>
+            <div class="input-add-row">
+              <input
+                id="cari-barang-kasir"
+                type="text"
+                list="datalist-barang"
+                placeholder="Scan barcode atau ketik nama barang..."
+                onkeydown="if(event.key==='Enter'){event.preventDefault();tambahKeKeranjang();}"
+              />
+              <datalist id="datalist-barang"></datalist>
+              <button type="button" class="btn btn-primary" onclick="tambahKeKeranjang()">[ + Tambah ]</button>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Nama Barang</th>
+                    <th>Harga</th>
+                    <th>Qty</th>
+                    <th>Subtotal</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="keranjang-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-header">Panel Ringkasan Pembayaran</div>
+          <div class="panel-body">
+            <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:8px;">
+              <span>No. Transaksi: <strong id="no-transaksi-aktif">TRX-0001</strong></span>
+              <span>Tanggal: <strong id="tanggal-aktif">-</strong></span>
+            </div>
+
+            <label for="total-belanja-display">TOTAL BELANJA</label>
+            <div class="total-box" id="total-belanja-display">Rp 0</div>
+
+            <label>Metode Pembayaran</label>
+            <div class="payment-methods">
+              <button type="button" id="pay-TUNAI" class="pay-btn active" onclick="pilihMetodePembayaran('TUNAI')">Tunai</button>
+              <button type="button" id="pay-QRIS" class="pay-btn" onclick="pilihMetodePembayaran('QRIS')">QRIS</button>
+              <button type="button" id="pay-DANA" class="pay-btn" onclick="pilihMetodePembayaran('DANA')">DANA</button>
+              <button type="button" id="pay-BANK" class="pay-btn" onclick="pilihMetodePembayaran('BANK')">BANK</button>
+            </div>
+
+            <div id="info-metode-pembayaran" class="pay-info-box">
+              Pembayaran tunai di kasir. Masukkan nominal uang bayar untuk menghitung kembalian.
+            </div>
+
+            <div id="area-uang-tunai">
+              <label for="uang-bayar-input">Uang Bayar (Tunai)</label>
+              <input
+                id="uang-bayar-input"
+                type="number"
+                min="0"
+                step="100"
+                placeholder="Input nominal bayar"
+                oninput="updateKembalian()"
+              />
+            </div>
+
+            <div id="area-referensi-nontunai" class="hidden">
+              <label id="label-referensi-bayar" for="referensi-bayar-input">No. Referensi / ID Pengirim</label>
+              <input
+                id="referensi-bayar-input"
+                type="text"
+                placeholder="Contoh: REF-QRIS-001 atau 081234567890"
+              />
+            </div>
+
+            <label for="kembalian-display">Kembalian</label>
+            <input id="kembalian-display" type="text" value="Rp 0" readonly />
+
+            <button
+              type="button"
+              class="btn btn-dark"
+              style="width:100%;margin-top:14px;padding:11px;"
+              onclick="simpanDanCetakStruk()"
+            >
+              [ SIMPAN &amp; CETAK STRUK ]
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-outline"
+              style="width:100%;margin-top:8px;padding:10px;"
+              onclick="batalkanTransaksi()"
+            >
+              [ BATALKAN TRANSAKSI ]
+            </button>
+
+            <div id="struk-area" class="struk-box hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- [WF-03] HALAMAN KELOLA DATA BARANG -->
+      <section id="tab-barang" class="card hidden">
+        <div class="top-bar-barang">
+          <input
+            id="cari-kelola-barang"
+            type="text"
+            placeholder="Pencarian: ketik kode atau nama barang..."
+            oninput="renderKelolaBarang()"
+          />
+          <button type="button" class="btn btn-dark" onclick="fokusFormBarang()">
+            [ + TAMBAH BARANG BARU ]
+          </button>
+        </div>
+
+        <form class="form-barang-grid" onsubmit="simpanBarang(event)">
+          <div>
+            <label for="kode-barang-input" style="margin-top:0;">Kode Barang</label>
+            <input id="kode-barang-input" type="text" placeholder="BRG-04" required />
+          </div>
+          <div>
+            <label for="nama-barang-input" style="margin-top:0;">Nama Barang</label>
+            <input id="nama-barang-input" type="text" placeholder="Nama produk" required />
+          </div>
+          <div>
+            <label for="kategori-barang-select" style="margin-top:0;">Kategori</label>
+            <select id="kategori-barang-select"></select>
+          </div>
+          <div>
+            <label for="harga-beli-input" style="margin-top:0;">Harga Beli</label>
+            <input id="harga-beli-input" type="number" min="0" step="100" placeholder="0" required />
+          </div>
+          <div>
+            <label for="harga-jual-input" style="margin-top:0;">Harga Jual</label>
+            <input id="harga-jual-input" type="number" min="0" step="100" placeholder="0" required />
+          </div>
+          <div>
+            <label for="stok-barang-input" style="margin-top:0;">Stok</label>
+            <input id="stok-barang-input" type="number" min="0" placeholder="0" required />
+          </div>
+          <div style="grid-column: 1 / -1; display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary" id="btn-submit-barang">Simpan Data Barang</button>
+            <button type="button" class="btn btn-outline hidden" id="btn-batal-barang" onclick="resetFormBarang()">
+              Batal Edit
+            </button>
+          </div>
+        </form>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode Barang</th>
+                <th>Nama Barang</th>
+                <th>Kategori</th>
+                <th>Harga Beli</th>
+                <th>Harga Jual</th>
+                <th>Stok</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="kelola-barang-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- RIWAYAT TRANSAKSI (tabel: transaksi & detail_transaksi) -->
+      <section id="tab-riwayat" class="card hidden">
+        <h3 style="margin-top:0;">Riwayat Transaksi Penjualan</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>No. Transaksi</th>
+                <th>ID Pengguna</th>
+                <th>Waktu Transaksi</th>
+                <th>Metode</th>
+                <th>Rincian Item (detail_transaksi)</th>
+                <th>Total Harga</th>
+                <th>Uang Bayar</th>
+                <th>Uang Kembali</th>
+              </tr>
+            </thead>
+            <tbody id="riwayat-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- KATEGORI BARANG (tabel: kategori) -->
+      <section id="tab-kategori" class="card hidden">
+        <h3 style="margin-top:0;">Master Kategori Barang (kategori)</h3>
+        <form style="display:flex;gap:8px;max-width:440px;margin-bottom:14px;" onsubmit="tambahKategori(event)">
+          <input id="nama-kategori-input" type="text" placeholder="Nama kategori baru (misal: Minuman)" required />
+          <button type="submit" class="btn btn-primary">+ Tambah</button>
+        </form>
+        <table>
+          <thead>
+            <tr>
+              <th>id_kategori</th>
+              <th>nama_kategori</th>
+            </tr>
+          </thead>
+          <tbody id="kategori-tbody"></tbody>
+        </table>
+      </section>
+
+      <!-- LAPORAN PENJUALAN (HARIAN, MINGGUAN, BULANAN, TAHUNAN) -->
+      <section id="tab-laporan" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h3 style="margin:0;">Laporan Penjualan Kantin</h3>
+            <div id="laporan-periode-keterangan" style="font-size:0.84rem;color:#64748b;">
+              Periode aktif: Semua Transaksi
+            </div>
+          </div>
+          <div class="no-print" style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="exportLaporanCSV()">Export CSV</button>
+            <button type="button" class="btn btn-dark" onclick="window.print()">Cetak Laporan</button>
+          </div>
+        </div>
+
+        <!-- TAB PERIODE LAPORAN -->
+        <div class="periode-tabs no-print">
+          <button type="button" id="per-SEMUA" class="periode-btn active" onclick="pilihPeriodeLaporan('SEMUA')">Semua</button>
+          <button type="button" id="per-HARIAN" class="periode-btn" onclick="pilihPeriodeLaporan('HARIAN')">Harian (Hari Ini)</button>
+          <button type="button" id="per-MINGGUAN" class="periode-btn" onclick="pilihPeriodeLaporan('MINGGUAN')">Mingguan (7 Hari)</button>
+          <button type="button" id="per-BULANAN" class="periode-btn" onclick="pilihPeriodeLaporan('BULANAN')">Bulanan (Bulan Ini)</button>
+          <button type="button" id="per-TAHUNAN" class="periode-btn" onclick="pilihPeriodeLaporan('TAHUNAN')">Tahunan (Tahun Ini)</button>
+        </div>
+
+        <div class="filter-row no-print">
+          <div>
+            <label for="filter-metode-laporan" style="margin-top:0;">Filter Metode Pembayaran</label>
+            <select id="filter-metode-laporan" onchange="renderLaporanPenjualan()">
+              <option value="SEMUA">Semua Metode</option>
+              <option value="TUNAI">Tunai</option>
+              <option value="QRIS">QRIS</option>
+              <option value="DANA">DANA</option>
+              <option value="BANK">BANK</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-cari-laporan" style="margin-top:0;">Cari No. Transaksi / Barang</label>
+            <input
+              id="filter-cari-laporan"
+              type="text"
+              placeholder="Contoh: TRX-0001 atau Nasi Goreng..."
+              oninput="renderLaporanPenjualan()"
+            />
+          </div>
+          <button type="button" class="btn btn-outline" onclick="resetFilterLaporan()">Reset Filter</button>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-label">Total Omzet Penjualan</div>
+            <div class="summary-value" id="lap-total-omzet">Rp 0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">Jumlah Transaksi</div>
+            <div class="summary-value" id="lap-jumlah-transaksi">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">Total Item Terjual</div>
+            <div class="summary-value" id="lap-total-item">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">Rata-rata / Transaksi</div>
+            <div class="summary-value" id="lap-rata-rata">Rp 0</div>
+          </div>
+        </div>
+
+        <h4 style="margin:12px 0 6px;">Rekap per Metode Pembayaran</h4>
+        <div style="overflow-x:auto;margin-bottom:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Metode Pembayaran</th>
+                <th>Jumlah Transaksi</th>
+                <th>Total Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="rekap-metode-tbody"></tbody>
+          </table>
+        </div>
+
+        <h4 style="margin:12px 0 6px;">Rincian Laporan Penjualan</h4>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>No. Transaksi</th>
+                <th>Waktu</th>
+                <th>Metode</th>
+                <th>Item Terjual</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="laporan-detail-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const DB_KEY = "sistem_kasir_laporan_v5";
+
+    const DEFAULT_DB = {
+      pengguna: [
+        { id_pengguna: 1, nama_lengkap: "Administrator Kantin", username: "admin", peran: "admin" },
+        { id_pengguna: 2, nama_lengkap: "Pelanggan Kantin", username: "pelanggan1", peran: "pelanggan" }
+      ],
+      kategori: [
+        { id_kategori: 1, nama_kategori: "Makanan" },
+        { id_kategori: 2, nama_kategori: "ATK" }
+      ],
+      barang: [
+        { kode_barang: "BRG-01", id_kategori: 1, nama_barang: "Nasi Goreng Kantin", harga_beli: 10000, harga_jual: 15000, stok: 20 },
+        { kode_barang: "BRG-02", id_kategori: 2, nama_barang: "Pulpen Tinta Hitam", harga_beli: 2000, harga_jual: 3500, stok: 30 },
+        { kode_barang: "BRG-03", id_kategori: 1, nama_barang: "Mie Ayam Bakso", harga_beli: 9000, harga_jual: 13000, stok: 15 }
+      ],
+      transaksi: [],
+      detail_transaksi: [],
+      session: {
+        loggedIn: false,
+        id_pengguna: 2,
+        nama_lengkap: "Pelanggan Kantin",
+        username: "pelanggan1",
+        peran: "pelanggan"
+      },
+      activeTab: "kasir",
+      metodePembayaran: "TUNAI",
+      periodeLaporan: "SEMUA",
+      keranjang: [],
+      editingKode: null
+    };
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return structuredClone(DEFAULT_DB);
+        return { ...structuredClone(DEFAULT_DB), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_DB);
+      }
+    }
+
+    let db = loadDB();
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    const formatRp = (angka) => "Rp " + Number(angka || 0).toLocaleString("id-ID");
+
+    function getNamaKategori(id_kategori) {
+      return db.kategori.find((k) => k.id_kategori === Number(id_kategori))?.nama_kategori || "-";
+    }
+
+    function getNextNoTransaksi() {
+      const seq = db.transaksi.length + 1;
+      return "TRX-" + String(seq).padStart(4, "0");
+    }
+
+    function getTanggalSekarang() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+    }
+
+    function getTanggalISO(dateObj = new Date()) {
+      const yyyy = dateObj.getFullYear();
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function parseTanggalTransaksi(t) {
+      if (t.tanggal_iso) {
+        return new Date(t.tanggal_iso + "T00:00:00");
+      }
+      if (t.waktu_transaksi && t.waktu_transaksi.includes("/")) {
+        const datePart = t.waktu_transaksi.split(" ")[0];
+        const [dd, mm, yyyy] = datePart.split("/");
+        if (dd && mm && yyyy) return new Date(`${yyyy}-${mm}-${dd}T00:00:00`);
+      }
+      return new Date();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("login-username").value.trim();
+      const peran = document.getElementById("login-peran").value;
+      const found = db.pengguna.find((u) => u.username.toLowerCase() === username.toLowerCase());
+
+      db.session = {
+        loggedIn: true,
+        id_pengguna: found ? found.id_pengguna : (peran === "admin" ? 1 : 2),
+        nama_lengkap: found ? found.nama_lengkap : username,
+        username,
+        peran
+      };
+      db.activeTab = peran === "admin" ? "barang" : "kasir";
+      saveDB();
+      syncViews();
+    }
+
+    function logout() {
+      db.session.loggedIn = false;
+      saveDB();
+      syncViews();
+    }
+
+    function showTab(tabName) {
+      db.activeTab = tabName;
+      saveDB();
+      syncViews();
+    }
+
+    function syncViews() {
+      const loginEl = document.getElementById("view-login");
+      const appEl = document.getElementById("view-app");
+
+      if (!db.session.loggedIn) {
+        loginEl.classList.remove("hidden");
+        appEl.classList.add("hidden");
+        return;
+      }
+
+      loginEl.classList.add("hidden");
+      appEl.classList.remove("hidden");
+
+      document.getElementById("petugas-nama").textContent = db.session.nama_lengkap;
+      document.getElementById("petugas-peran").textContent = db.session.peran;
+
+      const labels = {
+        kasir: "[WF-02] Halaman Transaksi Kantin",
+        barang: "[WF-03] Halaman Kelola Data Barang — Inventaris",
+        riwayat: "Riwayat Transaksi — Tabel transaksi & detail_transaksi",
+        kategori: "Master Kategori Barang — Tabel kategori",
+        laporan: "Laporan Penjualan Kantin"
+      };
+      document.getElementById("wf-page-label").textContent = labels[db.activeTab] || labels.kasir;
+
+      ["kasir", "barang", "riwayat", "kategori", "laporan"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== db.activeTab);
+        document.getElementById("nav-" + t)?.classList.toggle("active", t === db.activeTab);
+      });
+
+      if (db.activeTab === "kasir") renderKasir();
+      if (db.activeTab === "barang") renderKelolaBarang();
+      if (db.activeTab === "riwayat") renderRiwayat();
+      if (db.activeTab === "kategori") renderKategori();
+      if (db.activeTab === "laporan") renderLaporanPenjualan();
+    }
+
+    /* ---------------- [WF-02] TRANSAKSI KANTIN & PEMBAYARAN ---------------- */
+    function pilihMetodePembayaran(metode) {
+      db.metodePembayaran = metode;
+      saveDB();
+      renderMetodePembayaran();
+    }
+
+    function renderMetodePembayaran() {
+      const metode = db.metodePembayaran || "TUNAI";
+      ["TUNAI", "QRIS", "DANA", "BANK"].forEach((m) => {
+        document.getElementById("pay-" + m)?.classList.toggle("active", m === metode);
+      });
+
+      const infoEl = document.getElementById("info-metode-pembayaran");
+      const tunaiEl = document.getElementById("area-uang-tunai");
+      const refAreaEl = document.getElementById("area-referensi-nontunai");
+      const refLabelEl = document.getElementById("label-referensi-bayar");
+      const refInputEl = document.getElementById("referensi-bayar-input");
+
+      if (metode === "TUNAI") {
+        tunaiEl.classList.remove("hidden");
+        refAreaEl.classList.add("hidden");
+        infoEl.innerHTML = "Pembayaran tunai di kasir. Masukkan nominal uang bayar untuk menghitung kembalian.";
+      } else if (metode === "QRIS") {
+        tunaiEl.classList.add("hidden");
+        refAreaEl.classList.remove("hidden");
+        refLabelEl.textContent = "Kode / ID Bukti QRIS";
+        refInputEl.placeholder = "Contoh: QRIS-KANTIN-8821";
+        infoEl.innerHTML = `
+          <div><strong>Pembayaran QRIS Kantin</strong> (NMID: ID102600998811)</div>
+          <div class="qr-code-box">[ QRIS KANTIN • SCAN UNTUK BAYAR ]<br/>00020101021126670014ID.CO.QRIS.WWW</div>
+        `;
+      } else if (metode === "DANA") {
+        tunaiEl.classList.add("hidden");
+        refAreaEl.classList.remove("hidden");
+        refLabelEl.textContent = "No. HP / ID Transaksi DANA";
+        refInputEl.placeholder = "Contoh: 0812-3456-7890";
+        infoEl.innerHTML = `
+          <div><strong>Transfer E-Wallet DANA</strong></div>
+          <div>Tujuan: <strong>0857-1234-5678</strong> a.n. <strong>Kantin Sekolah</strong></div>
+        `;
+      } else if (metode === "BANK") {
+        tunaiEl.classList.add("hidden");
+        refAreaEl.classList.remove("hidden");
+        refLabelEl.textContent = "No. Rekening / Ref Transfer BANK";
+        refInputEl.placeholder = "Contoh: TRF-BANK-12345";
+        infoEl.innerHTML = `
+          <div><strong>Transfer Rekening BANK</strong></div>
+          <div>Bank: <strong>BCA / BRI</strong> — No. Rek: <strong>1234-5678-90</strong> a.n. <strong>Kantin Sekolah</strong></div>
+        `;
+      }
+
+      updateKembalian();
+    }
+
+    function renderKasir() {
+      document.getElementById("datalist-barang").innerHTML = db.barang
+        .map((b) => `<option value="${b.kode_barang}">${b.kode_barang} - ${b.nama_barang} (${formatRp(b.harga_jual)})</option>`)
+        .join("");
+
+      document.getElementById("no-transaksi-aktif").textContent = getNextNoTransaksi();
+      document.getElementById("tanggal-aktif").textContent = getTanggalSekarang();
+
+      const tbody = document.getElementById("keranjang-tbody");
+      if (!db.keranjang.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">Keranjang belanja masih kosong.</td></tr>`;
+      } else {
+        tbody.innerHTML = db.keranjang
+          .map((item, idx) => {
+            const sub = item.harga_satuan * item.jumlah_beli;
+            return `
+              <tr>
+                <td>${item.kode_barang}</td>
+                <td>${item.nama_barang}</td>
+                <td>${formatRp(item.harga_satuan)}</td>
+                <td>
+                  <button class="btn btn-outline btn-sm" onclick="ubahQtyKeranjang(${idx}, -1)">-</button>
+                  <strong style="margin:0 6px;">${item.jumlah_beli}</strong>
+                  <button class="btn btn-outline btn-sm" onclick="ubahQtyKeranjang(${idx}, 1)">+</button>
+                </td>
+                <td><strong>${formatRp(sub)}</strong></td>
+                <td><button class="link-btn danger" onclick="hapusItemKeranjang(${idx})">[Hapus]</button></td>
+              </tr>`;
+          })
+          .join("");
+      }
+
+      const totalBelanja = db.keranjang.reduce((sum, i) => sum + i.harga_satuan * i.jumlah_beli, 0);
+      document.getElementById("total-belanja-display").textContent = formatRp(totalBelanja);
+      renderMetodePembayaran();
+    }
+
+    function tambahKeKeranjang() {
+      const inputEl = document.getElementById("cari-barang-kasir");
+      const query = inputEl.value.trim().toLowerCase();
+      if (!query) return;
+
+      const barang = db.barang.find(
+        (b) => b.kode_barang.toLowerCase() === query || b.nama_barang.toLowerCase().includes(query)
+      );
+
+      if (!barang) {
+        alert("Barang dengan kode atau nama tersebut tidak ditemukan.");
+        return;
+      }
+
+      const existing = db.keranjang.find((k) => k.kode_barang === barang.kode_barang);
+      const qtySaatIni = existing ? existing.jumlah_beli : 0;
+      if (qtySaatIni + 1 > barang.stok) {
+        alert(`Stok ${barang.nama_barang} tidak mencukupi (tersedia: ${barang.stok}).`);
+        return;
+      }
+
+      if (existing) {
+        existing.jumlah_beli += 1;
+      } else {
+        db.keranjang.push({
+          kode_barang: barang.kode_barang,
+          nama_barang: barang.nama_barang,
+          harga_satuan: barang.harga_jual,
+          jumlah_beli: 1
+        });
+      }
+
+      inputEl.value = "";
+      saveDB();
+      renderKasir();
+    }
+
+    function ubahQtyKeranjang(idx, delta) {
+      const item = db.keranjang[idx];
+      if (!item) return;
+      const barang = db.barang.find((b) => b.kode_barang === item.kode_barang);
+      const nextQty = item.jumlah_beli + delta;
+
+      if (nextQty <= 0) {
+        db.keranjang.splice(idx, 1);
+      } else if (barang && nextQty <= barang.stok) {
+        item.jumlah_beli = nextQty;
+      } else {
+        alert("Jumlah melebihi stok barang.");
+        return;
+      }
+      saveDB();
+      renderKasir();
+    }
+
+    function hapusItemKeranjang(idx) {
+      db.keranjang.splice(idx, 1);
+      saveDB();
+      renderKasir();
+    }
+
+    function updateKembalian() {
+      const el = document.getElementById("kembalian-display");
+      if (!el) return;
+
+      if ((db.metodePembayaran || "TUNAI") !== "TUNAI") {
+        el.value = formatRp(0);
+        return;
+      }
+
+      const total = db.keranjang.reduce((sum, i) => sum + i.harga_satuan * i.jumlah_beli, 0);
+      const bayar = Number(document.getElementById("uang-bayar-input")?.value || 0);
+      const kembali = Math.max(0, bayar - total);
+      el.value = formatRp(kembali);
+    }
+
+    function simpanDanCetakStruk() {
+      if (!db.keranjang.length) {
+        alert("Keranjang belanja masih kosong.");
+        return;
+      }
+
+      const totalHarga = db.keranjang.reduce((sum, i) => sum + i.harga_satuan * i.jumlah_beli, 0);
+      const metode = db.metodePembayaran || "TUNAI";
+      let uangBayar = totalHarga;
+      let uangKembali = 0;
+      let refInfo = "";
+
+      if (metode === "TUNAI") {
+        uangBayar = Number(document.getElementById("uang-bayar-input").value || 0);
+        if (uangBayar < totalHarga) {
+          alert("Uang bayar kurang dari total belanja.");
+          return;
+        }
+        uangKembali = uangBayar - totalHarga;
+      } else {
+        refInfo = document.getElementById("referensi-bayar-input").value.trim() || `${metode}-LUNAS`;
+        uangBayar = totalHarga;
+        uangKembali = 0;
+      }
+
+      for (const item of db.keranjang) {
+        const b = db.barang.find((x) => x.kode_barang === item.kode_barang);
+        if (!b || b.stok < item.jumlah_beli) {
+          alert(`Stok ${item.nama_barang} tidak mencukupi.`);
+          return;
+        }
+      }
+
+      const noTransaksi = getNextNoTransaksi();
+      const now = new Date();
+      const waktuTransaksi = getTanggalSekarang();
+      const tanggalISO = getTanggalISO(now);
+
+      for (const item of db.keranjang) {
+        const b = db.barang.find((x) => x.kode_barang === item.kode_barang);
+        b.stok -= item.jumlah_beli;
+
+        const nextDetailId = db.detail_transaksi.length + 1;
+        db.detail_transaksi.push({
+          id_detail: nextDetailId,
+          no_transaksi: noTransaksi,
+          kode_barang: item.kode_barang,
+          nama_barang: item.nama_barang,
+          harga_satuan: item.harga_satuan,
+          jumlah_beli: item.jumlah_beli,
+          subtotal: item.harga_satuan * item.jumlah_beli
+        });
+      }
+
+      db.transaksi.unshift({
+        no_transaksi: noTransaksi,
+        id_pengguna: db.session.id_pengguna,
+        waktu_transaksi: waktuTransaksi,
+        tanggal_iso: tanggalISO,
+        metode_pembayaran: metode,
+        referensi_pembayaran: refInfo,
+        total_harga: totalHarga,
+        uang_bayar: uangBayar,
+        uang_kembali: uangKembali
+      });
+
+      const rincianHTML = db.keranjang
+        .map((i) => `<div>${i.kode_barang} - ${i.nama_barang} (${i.jumlah_beli} x ${formatRp(i.harga_satuan)}) = <strong>${formatRp(i.harga_satuan * i.jumlah_beli)}</strong></div>`)
+        .join("");
+
+      const strukEl = document.getElementById("struk-area");
+      strukEl.classList.remove("hidden");
+      strukEl.innerHTML = `
+        <strong>STRUK TRANSAKSI: ${noTransaksi}</strong><br/>
+        Waktu: ${waktuTransaksi} | Pengguna: ${db.session.nama_lengkap}<br/>
+        Metode: <strong>${metode}</strong>${refInfo ? ` (${refInfo})` : ""}
+        <hr style="border:none;border-top:1px dashed #94a3b8;margin:8px 0;" />
+        ${rincianHTML}
+        <hr style="border:none;border-top:1px dashed #94a3b8;margin:8px 0;" />
+        <div>Total Belanja: <strong>${formatRp(totalHarga)}</strong></div>
+        <div>Uang Bayar: <strong>${formatRp(uangBayar)}</strong></div>
+        <div>Kembalian: <strong>${formatRp(uangKembali)}</strong></div>
+      `;
+
+      db.keranjang = [];
+      document.getElementById("uang-bayar-input").value = "";
+      document.getElementById("referensi-bayar-input").value = "";
+      saveDB();
+      renderKasir();
+    }
+
+    function batalkanTransaksi() {
+      db.keranjang = [];
+      document.getElementById("uang-bayar-input").value = "";
+      document.getElementById("referensi-bayar-input").value = "";
+      document.getElementById("struk-area").classList.add("hidden");
+      saveDB();
+      renderKasir();
+    }
+
+    /* ---------------- [WF-03] KELOLA DATA BARANG ---------------- */
+    function renderKelolaBarang() {
+      document.getElementById("kategori-barang-select").innerHTML = db.kategori
+        .map((k) => `<option value="${k.id_kategori}">${k.nama_kategori}</option>`)
+        .join("");
+
+      const q = (document.getElementById("cari-kelola-barang")?.value || "").toLowerCase();
+      const filtered = db.barang.filter(
+        (b) => b.kode_barang.toLowerCase().includes(q) || b.nama_barang.toLowerCase().includes(q)
+      );
+
+      document.getElementById("kelola-barang-tbody").innerHTML = filtered.length
+        ? filtered
+            .map(
+              (b) => `
+              <tr>
+                <td>${b.kode_barang}</td>
+                <td>${b.nama_barang}</td>
+                <td>${getNamaKategori(b.id_kategori)}</td>
+                <td>${formatRp(b.harga_beli)}</td>
+                <td>${formatRp(b.harga_jual)}</td>
+                <td>${b.stok}</td>
+                <td>
+                  <button class="link-btn" onclick="editBarang('${b.kode_barang}')">[Edit]</button> |
+                  <button class="link-btn danger" onclick="hapusBarang('${b.kode_barang}')">[Hapus]</button>
+                </td>
+              </tr>`
+            )
+            .join("")
+        : `<tr><td colspan="7" style="text-align:center;color:#64748b;">Tidak ada data barang.</td></tr>`;
+    }
+
+    function fokusFormBarang() {
+      resetFormBarang();
+      document.getElementById("kode-barang-input").focus();
+    }
+
+    function editBarang(kode) {
+      const b = db.barang.find((x) => x.kode_barang === kode);
+      if (!b) return;
+      db.editingKode = b.kode_barang;
+      document.getElementById("kode-barang-input").value = b.kode_barang;
+      document.getElementById("kode-barang-input").readOnly = true;
+      document.getElementById("nama-barang-input").value = b.nama_barang;
+      document.getElementById("kategori-barang-select").value = b.id_kategori;
+      document.getElementById("harga-beli-input").value = b.harga_beli;
+      document.getElementById("harga-jual-input").value = b.harga_jual;
+      document.getElementById("stok-barang-input").value = b.stok;
+      document.getElementById("btn-submit-barang").textContent = "Update Data Barang";
+      document.getElementById("btn-batal-barang").classList.remove("hidden");
+    }
+
+    function resetFormBarang() {
+      db.editingKode = null;
+      document.getElementById("kode-barang-input").value = "";
+      document.getElementById("kode-barang-input").readOnly = false;
+      document.getElementById("nama-barang-input").value = "";
+      document.getElementById("harga-beli-input").value = "";
+      document.getElementById("harga-jual-input").value = "";
+      document.getElementById("stok-barang-input").value = "";
+      document.getElementById("btn-submit-barang").textContent = "Simpan Data Barang";
+      document.getElementById("btn-batal-barang").classList.add("hidden");
+    }
+
+    function simpanBarang(e) {
+      e.preventDefault();
+      const kode_barang = document.getElementById("kode-barang-input").value.trim();
+      const nama_barang = document.getElementById("nama-barang-input").value.trim();
+      const id_kategori = Number(document.getElementById("kategori-barang-select").value);
+      const harga_beli = Number(document.getElementById("harga-beli-input").value);
+      const harga_jual = Number(document.getElementById("harga-jual-input").value);
+      const stok = Number(document.getElementById("stok-barang-input").value);
+
+      if (db.editingKode) {
+        const target = db.barang.find((x) => x.kode_barang === db.editingKode);
+        if (target) {
+          target.nama_barang = nama_barang;
+          target.id_kategori = id_kategori;
+          target.harga_beli = harga_beli;
+          target.harga_jual = harga_jual;
+          target.stok = stok;
+        }
+      } else {
+        if (db.barang.some((x) => x.kode_barang.toLowerCase() === kode_barang.toLowerCase())) {
+          alert("Kode barang sudah terdaftar.");
+          return;
+        }
+        db.barang.push({ kode_barang, id_kategori, nama_barang, harga_beli, harga_jual, stok });
+      }
+
+      saveDB();
+      resetFormBarang();
+      renderKelolaBarang();
+    }
+
+    function hapusBarang(kode) {
+      db.barang = db.barang.filter((x) => x.kode_barang !== kode);
+      db.keranjang = db.keranjang.filter((k) => k.kode_barang !== kode);
+      saveDB();
+      renderKelolaBarang();
+    }
+
+    /* ---------------- RIWAYAT, KATEGORI & LAPORAN PENJUALAN ---------------- */
+    function renderRiwayat() {
+      const tbody = document.getElementById("riwayat-tbody");
+      tbody.innerHTML = db.transaksi.length
+        ? db.transaksi
+            .map((t) => {
+              const items = db.detail_transaksi.filter((d) => d.no_transaksi === t.no_transaksi);
+              const rincian = items.map((i) => `${i.nama_barang} (${i.jumlah_beli}x)`).join(", ");
+              const metodeLabel = t.referensi_pembayaran
+                ? `${t.metode_pembayaran || "TUNAI"} (${t.referensi_pembayaran})`
+                : (t.metode_pembayaran || "TUNAI");
+              return `
+                <tr>
+                  <td><strong>${t.no_transaksi}</strong></td>
+                  <td>${t.id_pengguna}</td>
+                  <td>${t.waktu_transaksi}</td>
+                  <td>${metodeLabel}</td>
+                  <td>${rincian}</td>
+                  <td><strong>${formatRp(t.total_harga)}</strong></td>
+                  <td>${formatRp(t.uang_bayar)}</td>
+                  <td>${formatRp(t.uang_kembali)}</td>
+                </tr>`;
+            })
+            .join("")
+        : `<tr><td colspan="8" style="text-align:center;color:#64748b;">Belum ada transaksi tersimpan.</td></tr>`;
+    }
+
+    function renderKategori() {
+      document.getElementById("kategori-tbody").innerHTML = db.kategori
+        .map((k) => `<tr><td>${k.id_kategori}</td><td>${k.nama_kategori}</td></tr>`)
+        .join("");
+    }
+
+    function tambahKategori(e) {
+      e.preventDefault();
+      const nama = document.getElementById("nama-kategori-input").value.trim();
+      if (!nama) return;
+      const nextId = db.kategori.reduce((max, k) => Math.max(max, k.id_kategori), 0) + 1;
+      db.kategori.push({ id_kategori: nextId, nama_kategori: nama });
+      document.getElementById("nama-kategori-input").value = "";
+      saveDB();
+      renderKategori();
+    }
+
+    function pilihPeriodeLaporan(periode) {
+      db.periodeLaporan = periode;
+      saveDB();
+      renderLaporanPenjualan();
+    }
+
+    function cocokPeriode(t, periode) {
+      if (periode === "SEMUA") return true;
+      const tgl = parseTanggalTransaksi(t);
+      const today = new Date();
+      const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const tglStart = new Date(tgl.getFullYear(), tgl.getMonth(), tgl.getDate());
+
+      if (periode === "HARIAN") {
+        return tglStart.getTime() === todayStart.getTime();
+      }
+      if (periode === "MINGGUAN") {
+        const diffDays = (todayStart.getTime() - tglStart.getTime()) / (1000 * 60 * 60 * 24);
+        return diffDays >= 0 && diffDays <= 6;
+      }
+      if (periode === "BULANAN") {
+        return tgl.getMonth() === today.getMonth() && tgl.getFullYear() === today.getFullYear();
+      }
+      if (periode === "TAHUNAN") {
+        return tgl.getFullYear() === today.getFullYear();
+      }
+      return true;
+    }
+
+    function getFilteredLaporanRows() {
+      const periode = db.periodeLaporan || "SEMUA";
+      const metodeFilter = document.getElementById("filter-metode-laporan")?.value || "SEMUA";
+      const cariFilter = (document.getElementById("filter-cari-laporan")?.value || "").trim().toLowerCase();
+
+      return db.transaksi
+        .map((t) => {
+          const items = db.detail_transaksi.filter((d) => d.no_transaksi === t.no_transaksi);
+          const itemText = items.map((i) => `${i.nama_barang} (${i.jumlah_beli}x)`).join(", ");
+          const qtyCount = items.reduce((sum, i) => sum + Number(i.jumlah_beli || 0), 0);
+          return {
+            ...t,
+            metode: t.metode_pembayaran || "TUNAI",
+            itemText,
+            qtyCount
+          };
+        })
+        .filter((row) => {
+          const cocokP = cocokPeriode(row, periode);
+          const cocokMetode = metodeFilter === "SEMUA" || row.metode === metodeFilter;
+          const cocokCari =
+            !cariFilter ||
+            row.no_transaksi.toLowerCase().includes(cariFilter) ||
+            row.itemText.toLowerCase().includes(cariFilter);
+          return cocokP && cocokMetode && cocokCari;
+        });
+    }
+
+    function renderLaporanPenjualan() {
+      const periode = db.periodeLaporan || "SEMUA";
+      ["SEMUA", "HARIAN", "MINGGUAN", "BULANAN", "TAHUNAN"].forEach((p) => {
+        document.getElementById("per-" + p)?.classList.toggle("active", p === periode);
+      });
+
+      const ketPeriode = {
+        SEMUA: "Periode aktif: Semua Transaksi",
+        HARIAN: "Periode aktif: Laporan Harian (Hari Ini)",
+        MINGGUAN: "Periode aktif: Laporan Mingguan (7 Hari Terakhir)",
+        BULANAN: "Periode aktif: Laporan Bulanan (Bulan Ini)",
+        TAHUNAN: "Periode aktif: Laporan Tahunan (Tahun Ini)"
+      };
+      document.getElementById("laporan-periode-keterangan").textContent = ketPeriode[periode] || ketPeriode.SEMUA;
+
+      const rows = getFilteredLaporanRows();
+      const totalOmzet = rows.reduce((sum, r) => sum + Number(r.total_harga || 0), 0);
+      const jumlahTransaksi = rows.length;
+      const totalItem = rows.reduce((sum, r) => sum + Number(r.qtyCount || 0), 0);
+      const rataRata = jumlahTransaksi > 0 ? Math.round(totalOmzet / jumlahTransaksi) : 0;
+
+      document.getElementById("lap-total-omzet").textContent = formatRp(totalOmzet);
+      document.getElementById("lap-jumlah-transaksi").textContent = String(jumlahTransaksi);
+      document.getElementById("lap-total-item").textContent = String(totalItem);
+      document.getElementById("lap-rata-rata").textContent = formatRp(rataRata);
+
+      const metodeList = ["TUNAI", "QRIS", "DANA", "BANK"];
+      document.getElementById("rekap-metode-tbody").innerHTML = metodeList
+        .map((m) => {
+          const subset = rows.filter((r) => r.metode === m);
+          const count = subset.length;
+          const nominal = subset.reduce((sum, r) => sum + Number(r.total_harga || 0), 0);
+          return `
+            <tr>
+              <td><strong>${m}</strong></td>
+              <td>${count}</td>
+              <td>${formatRp(nominal)}</td>
+            </tr>`;
+        })
+        .join("");
+
+      const detailTbody = document.getElementById("laporan-detail-tbody");
+      detailTbody.innerHTML = rows.length
+        ? rows
+            .map(
+              (r) => `
+              <tr>
+                <td><strong>${r.no_transaksi}</strong></td>
+                <td>${r.waktu_transaksi}</td>
+                <td>${r.metode}${r.referensi_pembayaran ? ` (${r.referensi_pembayaran})` : ""}</td>
+                <td>${r.itemText || "-"}</td>
+                <td><strong>${formatRp(r.total_harga)}</strong></td>
+              </tr>`
+            )
+            .join("")
+        : `<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada data laporan penjualan sesuai periode/filter.</td></tr>`;
+    }
+
+    function resetFilterLaporan() {
+      db.periodeLaporan = "SEMUA";
+      document.getElementById("filter-metode-laporan").value = "SEMUA";
+      document.getElementById("filter-cari-laporan").value = "";
+      saveDB();
+      renderLaporanPenjualan();
+    }
+
+    function exportLaporanCSV() {
+      const periode = (db.periodeLaporan || "SEMUA").toLowerCase();
+      const rows = getFilteredLaporanRows();
+      const header = ["No Transaksi", "Waktu", "Metode", "Referensi", "Item Terjual", "Total Harga"];
+      const lines = [
+        header.join(","),
+        ...rows.map((r) =>
+          [
+            `"${r.no_transaksi}"`,
+            `"${r.waktu_transaksi}"`,
+            `"${r.metode}"`,
+            `"${r.referensi_pembayaran || "-"}"`,
+            `"${(r.itemText || "-").replaceAll('"', '""')}"`,
+            Number(r.total_harga || 0)
+          ].join(",")
+        )
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `laporan_penjualan_${periode}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    syncViews();
+  </script>
+</body>
+</html>
